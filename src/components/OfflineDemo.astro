@@ -1,0 +1,68 @@
+---
+import type { getContent } from '../data/content';
+
+interface Props { ui: ReturnType<typeof getContent>['ui'] }
+const { ui } = Astro.props;
+const text = { online: ui.online, offline: ui.offline, pending: ui.pending, cut: ui.cut, restore: ui.restore, sale: ui.sale, synced: ui.synced, waiting: ui.waiting, reconciled: ui.reconciled };
+---
+<div class="demo" data-offline-demo data-text={JSON.stringify(text)}>
+  <div class="top">
+    <h3>{ui.simTitle}</h3>
+    <p class="state" role="status"><span class="dot" aria-hidden="true"></span><span data-state>{ui.online}</span></p>
+  </div>
+  <div class="columns">
+    <section><h4>{ui.till}</h4><ul data-till><li>{ui.sale} 101, {ui.synced}</li></ul></section>
+    <section><h4>{ui.api}</h4><ul data-api><li>{ui.sale} 101, {ui.reconciled}</li></ul></section>
+  </div>
+  <div class="row controls">
+    <button class="button" type="button" data-sell>{ui.sell}</button>
+    <button class="button secondary" type="button" data-toggle>{ui.cut}</button>
+  </div>
+  <p class="note">{ui.simNote}</p>
+</div>
+
+<script>
+  import { createTill } from '../scripts/offline';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-offline-demo]')) {
+    const t = JSON.parse(root.dataset.text!);
+    const $ = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`)!;
+    const till = createTill();
+    const list = (rows: { text: string; pending?: boolean }[]) =>
+      rows.slice(-3).map(({ text, pending }) => {
+        const li = document.createElement('li');
+        li.textContent = text;
+        if (pending) li.className = 'pending';
+        return li;
+      });
+    const render = () => {
+      const { online, sales } = till;
+      const waiting = sales.filter((s) => !s.synced).length;
+      root.classList.toggle('offline', !online);
+      $('state').textContent = online ? t.online : `${t.offline}${waiting ? `, ${waiting} ${t.pending}` : ''}`;
+      $('toggle').textContent = online ? t.cut : t.restore;
+      $('till').replaceChildren(...list(sales.map((s) => ({ text: `${t.sale} ${s.id}, ${s.synced ? t.synced : t.waiting}`, pending: !s.synced }))));
+      $('api').replaceChildren(...list(sales.filter((s) => s.synced).map((s) => ({ text: `${t.sale} ${s.id}, ${t.reconciled}` }))));
+    };
+    $('sell').addEventListener('click', () => { till.sell(); render(); });
+    $('toggle').addEventListener('click', () => { till.toggle(); render(); });
+  }
+</script>
+<noscript><style>.controls { display: none; }</style></noscript>
+
+<style>
+  .demo { display: grid; gap: var(--s3); align-content: start; padding: clamp(20px, 2.6vw, 36px); background: var(--raised); }
+  .top { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; align-items: baseline; }
+  .top h3 { font: 500 1.375rem / 1.2 var(--display); letter-spacing: -0.01em; }
+  h4 { margin: 0 0 12px; font: 600 1rem var(--text); }
+  .state { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; background: #7fd6a4; }
+  .offline .dot { border-radius: 0; background: #f1b36a; }
+  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .columns section { min-width: 0; min-height: 196px; padding: 16px; background: var(--ground); }
+  .columns :global(li) { margin-top: 6px; padding: 8px 10px; background: var(--raised); font-size: var(--size-note); font-variant-numeric: tabular-nums; }
+  .columns :global(li.pending) { background: #f1b36a; color: #20160a; }
+  .button.secondary { background: #35414d; }
+  .button.secondary:hover { background: #465563; }
+  @media (max-width: 480px) { .columns section { min-height: 262px; padding: 12px; } }
+</style>

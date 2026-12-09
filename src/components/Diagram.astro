@@ -1,0 +1,94 @@
+---
+// Diagrama con recorridos resaltables mediante botones de opción: funciona con teclado y sin JavaScript.
+import type { getContent } from '../data/content';
+
+type Content = ReturnType<typeof getContent>;
+interface Props { diagram: Content['cases']['lirkus']['diagram']; ui: Content['ui'] }
+const { diagram, ui } = Astro.props;
+const { columns, edges, flows } = diagram;
+
+// Posición vertical del centro de cada pieza, en porcentaje. La usan las piezas y las líneas.
+const place = new Map(columns.flatMap((c, col) => c.nodes.map((n, i) => [n.id, { col, y: ((i + 0.5) / c.nodes.length) * 100 }] as const)));
+const inFlows = (...ids: string[]) => flows.flatMap((f, i) => (ids.every((id) => f.nodes.includes(id)) ? [`f${i + 1}`] : [])).join(' ');
+const WIDTH = 26; // ancho de columna; el hueco es de 11
+const left = (col: number) => col * (WIDTH + 11);
+const lines = (edges as [string, string][]).map(([from, to]) => {
+  const [a, b] = [place.get(from), place.get(to)];
+  if (!a || !b || b.col - a.col !== 1) throw new Error(`Conexión no válida en el diagrama: ${from} → ${to}`);
+  const [x1, x2] = [left(a.col) + WIDTH, left(b.col)];
+  return { d: `M${x1} ${a.y} C${x1 + 5.5} ${a.y} ${x2 - 5.5} ${b.y} ${x2} ${b.y}`, flows: inFlows(from, to) };
+});
+const rows = Math.max(...columns.map((c) => c.nodes.length));
+const options = [{ title: ui.wholeSystem, text: ui.wholeSystemText }, ...flows];
+---
+<fieldset class="diagram">
+  <legend>{ui.chooseFlow}</legend>
+  <div class="options">
+    {options.map((f, i) => <label><input type="radio" name="flow" value={i} checked={i === 0} /><span>{f.title}</span></label>)}
+  </div>
+  <div class="texts">{options.map((f, i) => <p data-text={i}>{f.text}</p>)}</div>
+  <div class="heads" aria-hidden="true">{columns.map((c) => <p>{c.title}</p>)}</div>
+  <div class="canvas" style={`--rows:${rows}`}>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {lines.map((l) => <path d={l.d} data-flows={l.flows} />)}
+    </svg>
+    {columns.map((c, col) => (
+      <section style={`--x:${left(col)}%`}>
+        <h3>{c.title}</h3>
+        <ul>
+          {c.nodes.map((n) => (
+            <li style={`--y:${place.get(n.id)!.y}%`} data-flows={inFlows(n.id)}><b>{n.label}</b>{n.note && <span>{n.note}</span>}</li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</fieldset>
+
+<style>
+  .diagram { min-width: 0; margin: 0; padding: 0; border: 0; }
+  legend { padding: 0; margin-bottom: 16px; }
+  .options { display: flex; flex-wrap: wrap; gap: 6px; }
+  label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 16px; background: #c5d0da; font-weight: 600; cursor: pointer; transition: background var(--quick), color var(--quick); }
+  label:hover { background: #b3c1cd; }
+  label:has(:checked) { background: var(--ground); color: var(--ink); }
+  label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  /* Todos los textos ocupan la misma celda: cambiar de recorrido no mueve la página. */
+  .texts { display: grid; margin-block: 18px 32px; }
+  .texts p { grid-area: 1 / 1; visibility: hidden; }
+  .heads { display: none; }
+  svg { display: none; }
+  .canvas { display: grid; gap: 28px; }
+  h3 { margin-bottom: 10px; font: 600 var(--size-text) / 1.3 var(--text); letter-spacing: 0; }
+  ul { display: grid; gap: 6px; }
+  li { max-width: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 12px 16px; background: #c5d0da; transition: background var(--quick), color var(--quick), opacity var(--quick); }
+  li b { font-weight: 600; }
+  li span { font-size: var(--size-note); }
+
+  .diagram:has([value='0']:checked) [data-text='0'],
+  .diagram:has([value='1']:checked) [data-text='1'],
+  .diagram:has([value='2']:checked) [data-text='2'],
+  .diagram:has([value='3']:checked) [data-text='3'],
+  .diagram:has([value='4']:checked) [data-text='4'] { visibility: visible; }
+  .diagram:has([value='1']:checked) li[data-flows~='f1'],
+  .diagram:has([value='2']:checked) li[data-flows~='f2'],
+  .diagram:has([value='3']:checked) li[data-flows~='f3'],
+  .diagram:has([value='4']:checked) li[data-flows~='f4'] { background: var(--ground); color: var(--ink); }
+
+  @media (min-width: 900px) {
+    .heads { display: grid; grid-template-columns: 26% 26% 26%; column-gap: 11%; margin-bottom: 14px; font-weight: 600; align-items: end; }
+    h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .canvas { display: block; position: relative; height: calc(var(--rows) * 92px); }
+    svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+    path { fill: none; stroke: #8496a6; stroke-width: 2px; vector-effect: non-scaling-stroke; transition: stroke var(--quick), opacity var(--quick); }
+    .canvas section { position: absolute; left: var(--x); top: 0; width: 26%; height: 100%; }
+    .canvas ul { display: block; height: 100%; }
+    li { position: absolute; top: var(--y); left: 0; width: 100%; min-height: 72px; transform: translateY(-50%); flex-direction: column; flex-wrap: nowrap; justify-content: center; line-height: 1.3; }
+    .diagram:not(:has([value='0']:checked)) path { opacity: 0.35; }
+    .diagram:has([value='1']:checked) path[data-flows~='f1'],
+    .diagram:has([value='2']:checked) path[data-flows~='f2'],
+    .diagram:has([value='3']:checked) path[data-flows~='f3'],
+    .diagram:has([value='4']:checked) path[data-flows~='f4'] { opacity: 1; stroke: var(--ground); stroke-width: 3px; }
+  }
+</style>

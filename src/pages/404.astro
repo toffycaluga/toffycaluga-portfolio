@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { getContent } from '../data/content';
+import { homePath } from '../data/i18n';
+const es = getContent('es').ui;
+const en = getContent('en').ui;
+---
+<Base lang="es" title="404" description={es.notFound} paths={{ es: homePath('es'), en: homePath('en') }} noindex>
+  <div class="wrap section stack">
+    <h1>{es.notFound}</h1>
+    <p class="lead" lang="en">{en.notFound}</p>
+    <div class="row">
+      <a class="button" href={homePath('es')}>{es.back}</a>
+      <a class="button secondary" href={homePath('en')} lang="en">{en.back}</a>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,22 @@
+---
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Head, { type Props } from '../components/Head.astro';
+import Header from '../components/Header.astro';
+import { getContent } from '../data/content';
+
+const { lang, paths } = Astro.props as Props;
+const { ui } = getContent(lang);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <Head {...Astro.props} />
+  </head>
+  <body>
+    <a class="skip button" href="#main">{ui.skip}</a>
+    <Header lang={lang} paths={paths} />
+    <main id="main"><slot /></main>
+    <Footer lang={lang} />
+  </body>
+</html>

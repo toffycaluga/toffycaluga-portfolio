@@ -1,94 +1,40 @@
-# 🎮 Toffy's Dev Quest -- Portafolio Interactivo
+# Portafolio de Abraham Lillo
 
-**Toffy's Dev Quest** es un portafolio estilo videojuego retro que
-combina desarrollo web, creatividad visual y elementos de juegos
-clásicos para presentar mis habilidades como **desarrollador
-fullstack**, mi trayectoria como **artista circense** y mis proyectos
-profesionales.
+Portafolio profesional bilingüe, con ToffyBoy como modo retro.
 
-Construido con **HTML5 Canvas**, **JavaScript modular**, **i18n**,
-**JSON dinámico** y una estética inspirada en consolas de los 80--90.
+Astro, TypeScript y CSS propio. Contacto con una función de Vercel y Resend.
 
-------------------------------------------------------------------------
+## Uso
 
-## 🧭 Objetivo del proyecto
+Requiere Node 22.23.4 o posterior.
 
-Crear un portafolio único que no solo muestre mis habilidades técnicas,
-sino que además refleje mi identidad artística, entregando una
-experiencia interactiva tipo videojuego y una navegación memorable.
-
-------------------------------------------------------------------------
-
-## 🚀 Tecnologías utilizadas
-
--   **JavaScript (ES Modules / sin frameworks)**
--   **HTML5 Canvas API**
--   **CSS personalizado estilo retro pixel-art**
--   **Dynamic Imports**
--   **JSON dinámico para proyectos y skills**
--   **Sistema i18n (ES / EN)**
--   **Mailto handler para formulario de contacto**
--   **Audio retro (FX de navegación y clicks)**
-
-------------------------------------------------------------------------
-
-## 🌍 Funcionalidades principales
-
--   🎮 Menú principal estilo videojuego\
--   🌐 Cambio de idioma (ES / EN)\
--   📁 Proyectos cargados desde `projects.{lang}.json`\
--   🧠 Skills con barra de nivel y panel lateral descriptivo\
--   🕹️ Navegación con teclas (Flechas, Enter, Escape)\
--   📬 Formulario de contacto integrado en la interfaz\
--   💾 Carga modular de pantallas (`menu.js`, `skills.js`, etc.)\
--   🔊 Sonidos al interactuar (click, back, move)
-
-------------------------------------------------------------------------
-
-## 📂 Estructura del proyecto
-
-    toffycaluga-portfolio/
-    │
-    ├── index.html                # Punto de entrada
-    ├── styles.css                # Estilos retro pixel-art
-    │
-    ├── /assets
-    │   ├── /icons                # Logos de skills
-    │   └── /audio                # Efectos de sonido
-    │
-    ├── /data
-    │   ├── projects.es.json      # Proyectos ES
-    │   ├── projects.en.json      # Proyectos EN
-    │   ├── skills.es.json        # Skills ES
-    │   └── skills.en.json        # Skills EN
-    │
-    ├── /i18n
-    │   ├── lang.js               # Controlador de idioma
-    │   ├── es.json               # Textos ES
-    │   └── en.json               # Textos EN
-    │
-    ├── /screens
-    │   ├── menu.js               # Pantalla principal
-    │   ├── projects.js           # Pantalla de proyectos
-    │   ├── skills.js             # Pantalla de habilidades
-    │   ├── experience.js         # Pantalla de experiencia
-    │   ├── contact.js            # Pantalla de contacto
-    │   └── utils.js              # Utilidades de render (si aplica)
-    │
-    └── package.json              # Dependencias / scripts opcionales
-
-------------------------------------------------------------------------
-
-## 🧪 Cómo ejecutarlo en local
-
-``` bash
-git clone https://github.com/toffycaluga/toffycaluga-portfolio.git
-cd toffycaluga-portfolio
+```bash
 npm install
-npm run dev   # o abrir index.html directamente
+npm run dev        # desarrollo en http://localhost:4321
+npm run check      # tipos y traducciones
+npm test           # contenido y datos
+npm run test:e2e   # build, rutas, accesibilidad y responsive
+BROWSER=firefox npm run test:e2e   # también webkit
+npm run serve      # dist/ con las cabeceras de vercel.json
+npm run brand      # imágenes para compartir e iconos
+npm run original   # ToffyBoy original en http://localhost:4330
 ```
 
-------------------------------------------------------------------------
+La primera vez, instala el navegador de pruebas con `npx playwright install chromium`.
 
+## Estructura
 
-⌨️ con ❤️ por [Abraham Lillo](https://github.com/toffycaluga)
+```
+src/data/      contenido en español e inglés, única fuente
+src/pages/     rutas
+src/styles/    sistema de diseño
+src/retro/     ToffyBoy
+src/assets/    capturas
+public/cv/     currículums públicos
+api/           formulario de contacto
+docs/          decisiones y contacto
+```
+
+Antes de desplegar, configura el formulario con [docs/contacto.md](docs/contacto.md).
+
+La implementación original de ToffyBoy permanece en la raíz como respaldo.

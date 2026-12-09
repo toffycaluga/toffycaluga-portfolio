@@ -2,3 +2,8 @@ node_modules
 .git 
 .env
 .vercel
+dist
+.astro
+test-results
+playwright-report
+docs/interno

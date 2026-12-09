@@ -1,0 +1,248 @@
+---
+import ContactForm from '../../components/ContactForm.astro';
+import OfflineDemo from '../../components/OfflineDemo.astro';
+import Shot from '../../components/Shot.astro';
+import Timeline from '../../components/Timeline.astro';
+import Tour from '../../components/Tour.astro';
+import Base from '../../layouts/Base.astro';
+import { getContent, referenceName } from '../../data/content';
+import { profilePage } from '../../data/seo';
+import { homePath, langs, productPath, retroPath, type Lang } from '../../data/i18n';
+
+export const getStaticPaths = () => langs.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+const { profile, products, cases, experience, skills, tour, ui } = getContent(lang);
+const paths = { es: homePath('es'), en: homePath('en') };
+const cv = lang === 'es' ? profile.cv.spanish : profile.cv.english;
+const product = (slug: string) => products.find((p) => p.slug === slug)!;
+const [circusclick, popclick, lirkus] = [product('circusclick'), product('popclick'), product('lirkus')];
+const shot = (p: typeof circusclick, id: string) => p.shots.find((s) => s.id === id)!;
+const sentences = lang === 'es' ? profile.headline.split(/(?<=\.) /) : [profile.headline];
+const hero = [
+  { p: circusclick, s: shot(circusclick, 'circusclick-pos'), ratio: 1.6 },
+  { p: popclick, s: shot(popclick, 'popclick-venta'), ratio: 1.6 },
+  { p: lirkus, s: shot(lirkus, 'lirkus-perfil'), ratio: 0.672 },
+];
+---
+<Base lang={lang} title={ui.homeTitle} description={ui.description} paths={paths} image="home" data={[profilePage(lang)]}>
+  <section class="wrap hero">
+    <h1>{sentences.map((s) => <span>{s} </span>)}</h1>
+    <div class="who">
+      <div>
+        <p class="focus">{profile.focus}</p>
+        <p class="lead">{profile.intro}</p>
+      </div>
+      <div class="row">
+        <a class="button" href="#products">{ui.seeProducts}</a>
+        <a class="button secondary" href={cv} download>{ui.cv}</a>
+      </div>
+    </div>
+    <ul class="wall">
+      {hero.map(({ p, s, ratio }) => (
+        <li style={`--ratio:${ratio}`}>
+          <a href={productPath(lang, p.slug)}>
+            <span class="frame"><Shot lang={lang} id={s.id} alt={s.alt} eager priority={p === circusclick} sizes={`(min-width: 760px) ${Math.round((ratio / 3.87) * 100)}vw, ${p === circusclick ? 100 : Math.round((ratio / 2.27) * 100)}vw`} /></span>
+            <span class="cap"><b>{p.name}</b> <span>{p.kind}</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap section products" id="products">
+    <h2>{ui.productsTitle}</h2>
+
+    <article class="circusclick">
+      <div class="intro rise">
+        <div class="stack">
+          <h3>{circusclick.name}</h3>
+          <p class="lead">{circusclick.kind}. {circusclick.summary}</p>
+          <div><a class="button" href={productPath(lang, 'circusclick')}>{ui.readCase.replace('{p}', circusclick.name)}</a></div>
+        </div>
+        <ul class="facts">{circusclick.results.map((r) => <li>{r}</li>)}</ul>
+      </div>
+      <div class="rise"><Tour lang={lang} steps={tour} title={ui.tourTitle} behind={ui.behind} /></div>
+    </article>
+
+    <article class="popclick">
+      <div class="stack rise">
+        <h3>{popclick.name}</h3>
+        <p class="lead">{popclick.summary}</p>
+        <p>{popclick.status}. {popclick.stack.slice(0, 5).join(', ')}.</p>
+        <div><a class="button" href={productPath(lang, 'popclick')}>{ui.readCase.replace('{p}', popclick.name)}</a></div>
+        <div class="close"><Shot lang={lang} id="popclick-cierre" alt={shot(popclick, 'popclick-cierre').alt} sizes="(min-width: 760px) 38vw, 100vw" /></div>
+      </div>
+      <div class="rise"><OfflineDemo ui={ui} /></div>
+    </article>
+
+    <article class="lirkus">
+      <div class="rise"><Shot lang={lang} id="lirkus-inicio" alt={shot(lirkus, 'lirkus-inicio').alt} sizes="(min-width: 760px) 62vw, 100vw" /></div>
+      <div class="stack rise">
+        <h3>{lirkus.name}</h3>
+        <p class="lead">{lirkus.summary}</p>
+        <p>{cases.lirkus.engineering[0]!.decision}</p>
+        <div><a class="button" href={productPath(lang, 'lirkus')}>{ui.readCase.replace('{p}', lirkus.name)}</a></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="field-light section" id="method">
+    <div class="wrap method">
+      <h2>{ui.method}</h2>
+      <ul>{profile.method.map((m) => <li class="rise"><h3>{m.title}</h3><p>{m.text}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="wrap section" id="experience">
+    <div class="head"><h2>{ui.experience}</h2><p class="note">{ui.concurrent}</p></div>
+    <Timeline jobs={experience} ui={ui} lang={lang} />
+  </section>
+
+  <section class="wrap skills" id="skills">
+    <h2>{ui.skills}</h2>
+    <dl>
+      {skills.map((g) => (
+        <div class="rise">
+          <dt>{g.area}</dt>
+          {g.items.map((s) => <dd><b>{s.name}</b><span>{[...new Set(s.usedIn.map(referenceName))].join(', ')}</span></dd>)}
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="field-console retro" id="retro">
+    <div class="wrap">
+      <div class="stack">
+        <h2>{ui.retroTitle}</h2>
+        <p class="lead">{ui.retroText}</p>
+        <div><a class="button" href={retroPath(lang)}>{ui.retroOpen}</a></div>
+      </div>
+      <a class="device" href={retroPath(lang)} tabindex="-1" aria-hidden="true"><Shot lang={lang} id={`toffyboy-${lang}`} alt="" sizes="360px" /></a>
+    </div>
+  </section>
+
+  <section class="wrap section lab" id="lab">
+    <h2>{ui.lab}</h2>
+    <div class="argos">
+      <div class="stack">
+        <h3>{profile.argos.name}</h3>
+        <p class="lead">{profile.argos.status}.</p>
+        <p>{profile.argos.text}</p>
+      </div>
+      <ol>{profile.argos.flow.map((f) => <li class="rise"><h4>{f.title}</h4><p>{f.text}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="wrap about" id="about">
+    <div class="stack"><h2>{ui.about}</h2><p class="statement">{profile.about}</p></div>
+    <div class="rise"><h3>{ui.education}</h3><ul>{profile.education.map((e) => <li><b>{e.title}</b><br />{e.place}</li>)}</ul></div>
+    <div class="rise"><h3>{ui.languages}</h3><ul>{profile.languages.map((l) => <li>{l}</li>)}</ul></div>
+  </section>
+
+  <section class="field-action section" id="contact">
+    <div class="wrap contact">
+      <div class="stack">
+        <h2>{ui.contactTitle}</h2>
+        <p class="mail"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
+        <div class="row">
+          <a class="button" href={profile.cv.spanish} hreflang="es" download>{ui.cvSpanish}</a>
+          <a class="button" href={profile.cv.english} hreflang="en" download>{ui.cvEnglish}</a>
+        </div>
+        <p class="links"><a href={profile.linkedin}>LinkedIn</a><a href={profile.github}>GitHub</a></p>
+      </div>
+      <ContactForm ui={ui} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Portada */
+  .hero { padding-top: clamp(40px, 4.4vw, 64px); }
+  h1 span { display: block; }
+  .who { display: grid; gap: var(--s3); margin-top: clamp(24px, 2.6vw, 40px); }
+  .focus { margin-bottom: 8px; color: var(--action); font-weight: 600; }
+  .wall { display: grid; grid-template-columns: 1.6fr 0.672fr; gap: 12px; margin-top: clamp(36px, 3.4vw, 48px); }
+  .wall li { max-width: none; min-width: 0; }
+  .wall li:first-child { grid-column: 1 / -1; }
+  .wall a { display: block; text-decoration: none; }
+  .frame { display: block; overflow: hidden; aspect-ratio: var(--ratio); background: var(--raised); }
+  .frame :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .wall a:hover :global(img) { transform: scale(1.025); }
+  .cap { display: block; margin-top: 10px; font-size: var(--size-note); line-height: 1.4; }
+  .cap b { display: block; font: 500 1.25rem / 1.3 var(--display); }
+  .cap > span { color: var(--soft); }
+  .wall li:last-child .cap > span { display: none; }
+
+  /* Productos */
+  .products { display: grid; gap: var(--s5); }
+  .products article + article { margin-top: clamp(16px, 5vw, 72px); }
+  .products h3 { font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1; letter-spacing: -0.03em; }
+  .intro, .popclick, .lirkus { display: grid; gap: var(--s4); }
+  .intro { margin-bottom: var(--s4); }
+  .facts { display: grid; gap: 14px; align-content: start; }
+  .facts li:first-child { font-weight: 600; }
+  .close { margin-top: var(--s2); }
+
+  .method { display: grid; gap: var(--s4); }
+  .method ul { display: grid; gap: var(--s4); }
+  .method h3 { margin-bottom: 10px; }
+
+  #experience :global(h3) { font-size: clamp(1.375rem, 1.9vw, 1.75rem); }
+  .head { display: flex; flex-wrap: wrap; gap: 12px 48px; justify-content: space-between; align-items: end; margin-bottom: var(--s4); }
+
+  .skills h2 { margin-bottom: var(--s4); }
+  .skills dl { display: grid; gap: var(--s4) clamp(24px, 4vw, 64px); }
+  dt { margin-bottom: 12px; font: 500 var(--size-h3) / 1.12 var(--display); letter-spacing: -0.02em; }
+  dd { max-width: none; display: grid; grid-template-columns: 8.5em 1fr; gap: 12px; padding-block: 6px; }
+  dd span { color: var(--soft); font-size: var(--size-note); line-height: 1.75; }
+
+  /* ToffyBoy */
+  .retro { margin-top: var(--section); overflow: clip; }
+  .retro > .wrap { display: grid; gap: var(--s4); padding-top: var(--s5); }
+  .device { display: block; width: min(300px, 78vw); margin: 0 auto -150px; transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .device:hover { transform: translateY(-14px); }
+  .device :global(img) { width: 100%; border-radius: 22px; }
+
+  /* Laboratorio */
+  .lab { display: grid; gap: var(--s4); }
+  .argos { display: grid; gap: var(--s4); }
+  .argos ol { display: grid; gap: 4px; }
+  .argos ol li { max-width: none; padding: var(--s3); background: var(--raised); }
+  .argos ol li:nth-child(3) { background: var(--action); color: var(--on-action); }
+  .argos h4 { margin: 0 0 6px; font: 500 1.375rem / 1.2 var(--display); }
+
+  .about { display: grid; gap: var(--s4); padding-bottom: var(--section); }
+  .about ul { display: grid; gap: 12px; margin-top: 18px; }
+  .statement { font: 400 clamp(1.375rem, 2.4vw, 2.125rem) / 1.3 var(--display); letter-spacing: -0.015em; }
+
+  .contact { display: grid; gap: var(--s5); }
+  .mail { font: 500 clamp(1.375rem, 3.2vw, 2.875rem) / 1.2 var(--display); letter-spacing: -0.03em; overflow-wrap: anywhere; }
+  .links { display: flex; gap: 24px; font-weight: 600; }
+  .links a { padding-block: 10px; }
+
+  @media (min-width: 760px) {
+    .who { grid-template-columns: 1fr auto; align-items: end; gap: var(--s4); }
+    .wall { grid-template-columns: 1.6fr 1.6fr 0.672fr; gap: 16px; }
+    .wall li:first-child { grid-column: auto; }
+    .intro { grid-template-columns: 5fr 6fr; gap: clamp(32px, 6vw, 96px); }
+    .popclick { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 4vw, 64px); }
+    .lirkus { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(24px, 4vw, 64px); align-items: end; }
+    .method { grid-template-columns: 4fr 7fr; }
+    .method li { display: grid; grid-template-columns: 2fr 3fr; gap: var(--s3); max-width: none; }
+    .skills dl { grid-template-columns: 1fr 1fr; }
+    .retro > .wrap { grid-template-columns: 7fr 5fr; align-items: center; }
+    .device { width: 360px; max-width: 100%; margin-bottom: -190px; }
+    .retro .stack { padding-bottom: var(--s5); }
+    .argos { grid-template-columns: 5fr 7fr; gap: clamp(32px, 5vw, 80px); }
+    .argos ol { grid-template-columns: 1fr 1fr; }
+    .argos ol li { min-height: 168px; }
+    .about { grid-template-columns: 6fr 4fr 2fr; gap: clamp(32px, 4vw, 64px); }
+    .contact { grid-template-columns: 7fr 5fr; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .frame :global(img) { animation: enter 800ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+    li:nth-child(2) .frame :global(img) { animation-delay: 80ms; }
+    li:nth-child(3) .frame :global(img) { animation-delay: 160ms; }
+    @keyframes enter { from { transform: translateY(32px); } }
+  }
+</style>

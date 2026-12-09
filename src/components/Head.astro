@@ -1,0 +1,50 @@
+---
+import display from '@fontsource-variable/funnel-display/files/funnel-display-latin-wght-normal.woff2?url';
+import text from '@fontsource-variable/funnel-sans/files/funnel-sans-latin-wght-normal.woff2?url';
+import { profile } from '../data/profile';
+import { langs, type Lang } from '../data/i18n';
+import { absolute, alternates, ogPath, type OgImage } from '../data/seo';
+
+export interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Ruta de esta misma página en cada idioma. */
+  paths: Record<Lang, string>;
+  image?: OgImage;
+  /** Datos estructurados (schema.org). */
+  data?: object[];
+  noindex?: boolean;
+}
+const { lang, title, description, paths, image = 'home', data = [], noindex = false } = Astro.props;
+const locale = { es: 'es_ES', en: 'en_US' };
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="theme-color" content="#12161b" />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+{/* ToffyBoy usa la tipografía del sistema. */}
+{image !== 'toffyboy' && [display, text].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+{noindex ? <meta name="robots" content="noindex" /> : (
+  <>
+    <link rel="canonical" href={absolute(paths[lang])} />
+    {alternates(paths).map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    <meta property="og:type" content={image === 'home' ? 'profile' : 'article'} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={absolute(paths[lang])} />
+    <meta property="og:locale" content={locale[lang]} />
+    {langs.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={locale[l]} />)}
+    <meta property="og:image" content={absolute(ogPath(lang, image))} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </>
+)}
+{data.map((d) => <script type="application/ld+json" is:inline set:html={JSON.stringify(d).replace(/</g, '\\u003c')} />)}

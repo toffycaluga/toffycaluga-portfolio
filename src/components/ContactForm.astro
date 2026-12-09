@@ -1,0 +1,28 @@
+---
+import type { getContent } from '../data/content';
+
+interface Props { ui: ReturnType<typeof getContent>['ui'] }
+const { ui } = Astro.props;
+---
+<form data-contact data-sending={ui.sending} data-sent={ui.sent} data-error={ui.sendError} data-invalid={ui.sendInvalid} data-limited={ui.sendLimited}>
+  <label>{ui.name}<input name="name" autocomplete="name" maxlength="80" required /></label>
+  <label>{ui.email}<input name="email" type="email" autocomplete="email" maxlength="120" required /></label>
+  <label>{ui.message}<textarea name="message" rows="5" maxlength="4000" required></textarea></label>
+  <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <button class="button">{ui.send}</button>
+  <p role="status"></p>
+</form>
+<noscript><style>[data-contact] { display: none !important; }</style></noscript>
+
+<script>
+  import { bindContact } from '../scripts/contact';
+  document.querySelectorAll<HTMLFormElement>('[data-contact]').forEach(bindContact);
+</script>
+
+<style>
+  form { display: grid; gap: var(--s2); position: relative; justify-items: start; }
+  label { display: grid; gap: 6px; width: 100%; font-weight: 600; }
+  input, textarea { width: 100%; padding: 12px; border: 0; border-radius: 0; background: #eaf3fc; color: var(--on-action); font: 400 1.0625rem / 1.4 var(--text); resize: vertical; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; padding: 0; opacity: 0; }
+  [role='status'] { min-height: 1.55em; font-weight: 600; }
+</style>
