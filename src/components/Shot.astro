@@ -1,0 +1,16 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import type { Lang } from '../data/i18n';
+import type { ShotId } from '../data/products';
+
+interface Props { lang: Lang; id: ShotId | `toffyboy-${Lang}`; alt: string; sizes?: string; eager?: boolean; /** Solo para la imagen principal de la página. */ priority?: boolean }
+const { lang, id, alt, sizes = '(min-width: 760px) 50vw, 100vw', eager = false, priority = false } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/shots/*.webp', { eager: true });
+// Algunas capturas tienen versión en inglés: <id>.en.webp
+const file = files[`../assets/shots/${id}.${lang}.webp`] ?? files[`../assets/shots/${id}.webp`];
+if (!file) throw new Error(`Falta la captura ${id}.webp`);
+const src = file.default;
+const widths = [390, 780, 1200].filter((w) => w < src.width).concat(src.width);
+---
+<Image src={src} alt={alt} widths={widths} sizes={sizes} loading={eager || priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} />

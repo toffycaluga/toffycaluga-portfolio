@@ -1,0 +1,20 @@
+---
+import { getContent } from '../data/content';
+import { products } from '../data/products';
+import { homePath, retroPath, type Lang } from '../data/i18n';
+
+interface Props { lang: Lang }
+const { profile, ui } = getContent(Astro.props.lang);
+const credits = products.flatMap((p) => p.shots.flatMap((s) => (s.credit ? [s.credit] : [])));
+---
+<footer class="wrap">
+  <p><a href={homePath(Astro.props.lang)}>{profile.name}</a></p>
+  <p><a href={retroPath(Astro.props.lang)}>{ui.retroOpen}</a></p>
+  <p class="note">{ui.demoData} {credits.map((c) => <>{' '}{ui.photo}: <a href={c.url}>{c.text}</a>.</>)}</p>
+</footer>
+
+<style>
+  footer { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: baseline; padding-block: var(--s4); }
+  footer p:first-child a { font: 600 1.25rem var(--display); text-decoration: none; }
+  .note { flex: 1 1 340px; }
+</style>

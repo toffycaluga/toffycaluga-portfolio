@@ -1,0 +1,152 @@
+---
+import Diagram from '../../../components/Diagram.astro';
+import OfflineDemo from '../../../components/OfflineDemo.astro';
+import Shot from '../../../components/Shot.astro';
+import Tour from '../../../components/Tour.astro';
+import Base from '../../../layouts/Base.astro';
+import { getContent } from '../../../data/content';
+import { langs, productPath, workSegment, type Lang } from '../../../data/i18n';
+import { caseArticle } from '../../../data/seo';
+import { products as all } from '../../../data/products';
+
+export const getStaticPaths = () => langs.flatMap((lang) => all.map(({ slug }) => ({ params: { lang, work: workSegment[lang], slug } })));
+const lang = Astro.params.lang as Lang;
+const { products, cases, tour, profile, ui } = getContent(lang);
+const p = products.find((x) => x.slug === Astro.params.slug)!;
+const c = cases[p.slug];
+const [main, ...gallery] = p.shots;
+const others = products.filter((x) => x !== p);
+const paths = { es: productPath('es', p.slug), en: productPath('en', p.slug) };
+// Parte del ancho de su fila: así las capturas de una fila tienen la misma altura.
+const share: Record<string, number> = { 'circusclick-panel': 0.718, 'circusclick-duplicado': 0.282, 'popclick-inventario': 0.776, 'popclick-movil': 0.224, 'popclick-cobro': 0.491, 'popclick-cierre': 0.509 };
+const phone = (id: string) => id === 'popclick-movil' || id === 'circusclick-duplicado' || p.slug === 'lirkus';
+---
+<Base lang={lang} title={`${c.seo.title} | ${profile.name}`} description={c.seo.description} paths={paths} image={p.slug} data={[caseArticle(lang, p.slug)]}>
+  <article>
+    <header class="wrap top">
+      <div class="stack">
+        <h1>{p.name}</h1>
+        <p class="statement">{p.kind}. {p.summary}</p>
+        {p.url && <div><a class="button" href={p.url}>{ui.visit} {p.name}</a></div>}
+      </div>
+      <dl>
+        <div><dt>{ui.status}</dt><dd>{p.status}</dd></div>
+        <div><dt>{ui.stack}</dt><dd>{p.stack.join(', ')}</dd></div>
+      </dl>
+      <figure class="main"><Shot lang={lang} id={main!.id} alt={main!.alt} priority sizes="100vw" /></figure>
+    </header>
+
+    <div class="wrap section brief">
+      <section><h2>{ui.problem}</h2><p>{p.problem}</p></section>
+      <section><h2>{ui.solution}</h2><p>{p.solution}</p></section>
+      <section><h2>{ui.role}</h2><p>{p.role}</p><ul>{c.duties.map((d) => <li>{d}</li>)}</ul></section>
+    </div>
+
+    {p.slug === 'circusclick' && <section class="wrap demo"><Tour lang={lang} steps={tour} title={ui.tourTitle} behind={ui.behind} /></section>}
+    {p.slug === 'popclick' && <section class="wrap demo"><OfflineDemo ui={ui} /></section>}
+
+    <section class="field-light section" id="architecture">
+      <div class="wrap stack-lg"><h2>{ui.architecture}</h2><Diagram diagram={c.diagram} ui={ui} /></div>
+    </section>
+
+    <section class="wrap section" id="engineering">
+      <h2>{ui.engineering}</h2>
+      <ol class="choices">
+        {c.engineering.map((e) => (
+          <li class="rise">
+            <h3>{e.challenge}</h3>
+            <div><p class="decision">{e.decision}</p><p>{e.why}</p></div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <div class="quality">
+      <div class="wrap">
+        <section><h2>{ui.security}</h2><ul>{c.security.map((s) => <li>{s}</li>)}</ul></section>
+        <section><h2>{ui.testing}</h2><dl>{c.testing.map((t) => <div><dt>{t.what}</dt><dd>{t.how}</dd></div>)}</dl></section>
+      </div>
+    </div>
+
+    {gallery.length > 0 && (
+      <section class="wrap section">
+        <h2>{ui.shots}</h2>
+        <div class="gallery" style={`--gaps:${p.slug === 'lirkus' ? 2 : 1}`}>
+          {gallery.map((s) => (
+            <figure class:list={{ phone: phone(s.id) }} style={`--share:${share[s.id] ?? 1 / gallery.length}`}>
+              <Shot lang={lang} id={s.id} alt={s.alt} sizes="(min-width: 760px) 40vw, 100vw" />
+              <figcaption class="note">{s.alt}.{s.credit && <>{' '}{ui.photo}: <a href={s.credit.url}>{s.credit.text}</a>.</>}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <div class:list={['wrap', 'outcome', { solo: gallery.length === 0 }]}>
+      <section><h2>{ui.results}</h2><ul>{p.results.map((r) => <li>{r}</li>)}</ul></section>
+      <section><h2>{ui.limits}</h2><ul>{c.limits.map((l) => <li>{l}</li>)}</ul></section>
+    </div>
+  </article>
+
+  <nav class="field-action" aria-label={ui.otherCases}>
+    <div class="wrap next">
+      {others.map((o) => <a href={productPath(lang, o.slug)}><span class="big">{o.name}</span><span>{o.kind}</span></a>)}
+    </div>
+  </nav>
+</Base>
+
+<style>
+  .top { display: grid; gap: var(--s4); padding-top: clamp(40px, 4.4vw, 64px); }
+  .statement { font: 400 clamp(1.25rem, 2.1vw, 1.875rem) / 1.3 var(--display); letter-spacing: -0.015em; max-width: 30em; }
+  .top dl { display: grid; gap: var(--s2); align-content: end; }
+  .top dt { font-weight: 600; color: var(--action); }
+  .top h1 { font-size: clamp(3.25rem, 8.4vw, 7.5rem); }
+  .main { overflow: hidden; max-height: 720px; background: var(--raised); }
+  .main :global(img) { width: 100%; }
+  h2 { font-size: clamp(2rem, 4vw, 3.5rem); }
+
+  .brief { display: grid; gap: var(--s4); }
+  .brief h2 { margin-bottom: 18px; font-size: var(--size-h3); }
+  .brief ul { display: grid; gap: 6px; margin-top: 16px; }
+  .brief li { padding-left: 20px; position: relative; }
+  .brief li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 8px; height: 8px; background: var(--action); }
+  .demo { padding-bottom: var(--section); }
+
+  .choices { display: grid; gap: clamp(40px, 5vw, 72px); margin-top: var(--s4); }
+  .choices li { max-width: none; display: grid; gap: var(--s2); }
+  .choices li > div { display: grid; gap: 12px; }
+  .decision { font-weight: 600; font-size: clamp(1.125rem, 1.5vw, 1.3125rem); line-height: 1.4; color: var(--action); }
+
+  .quality { background: var(--raised); padding-block: clamp(56px, 7vw, 104px); }
+  .quality .wrap { display: grid; gap: var(--s4); }
+  .quality h2, .outcome h2 { margin-bottom: 24px; font-size: clamp(1.75rem, 2.8vw, 2.5rem); }
+  .quality ul, .outcome ul { display: grid; gap: 14px; }
+  .quality dl { display: grid; gap: 14px; }
+  .quality dl div { display: grid; gap: 2px; }
+  .quality dt { font-weight: 600; }
+
+  .gallery { --gap: 24px; display: flex; flex-wrap: wrap; gap: var(--s4) var(--gap); margin-top: var(--s4); }
+  .gallery figure { width: 100%; }
+  .gallery :global(img) { width: 100%; }
+  .phone { max-width: 320px; }
+  figcaption { margin-top: 12px; }
+
+  .outcome { display: grid; gap: var(--s4); padding-bottom: var(--section); }
+  .outcome.solo { padding-top: var(--section); }
+
+  .next { display: grid; padding-block: var(--s4); gap: var(--s3); }
+  .next a { display: grid; gap: 6px; padding-block: 12px; text-decoration: none; }
+  .next .big { font: 500 clamp(2.25rem, 5.6vw, 5rem) / 1 var(--display); letter-spacing: -0.035em; }
+  .next a:hover .big { text-decoration: underline; text-decoration-thickness: 3px; }
+
+  @media (min-width: 760px) {
+    .top { grid-template-columns: 7fr 4fr; gap: clamp(32px, 5vw, 80px); }
+    .main { grid-column: 1 / -1; }
+    .brief { grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 4vw, 64px); }
+    .choices li { grid-template-columns: 5fr 6fr; gap: clamp(32px, 5vw, 80px); }
+    .quality .wrap, .outcome { grid-template-columns: 5fr 6fr; gap: clamp(32px, 5vw, 80px); }
+    .quality dl div { grid-template-columns: 8.5em 1fr; gap: 16px; }
+    .gallery figure { width: calc((100% - var(--gap) * var(--gaps, 1)) * var(--share) - 0.1px); max-width: none; }
+    .next { grid-template-columns: 1fr 1fr; padding-block: var(--s5); }
+  }
+</style>

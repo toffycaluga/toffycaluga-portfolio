@@ -1,0 +1,22 @@
+# Decisiones técnicas
+
+- **Astro estático, sin JavaScript en la base.** Las interacciones se añaden solo donde aporten valor.
+- **Un tipo para los textos.** `L` exige español e inglés: si falta una traducción, `npm run check` falla.
+- **Rutas con prefijo de idioma.** En Vercel, `/` redirige a `/es/` si el navegador prefiere español y a `/en/` en los demás casos.
+- **ToffyBoy recibe datos en el build.** `/toffyboy/es.json` y `/toffyboy/en.json` salen de `src/data/`. En `src/retro/` no se escribe ningún dato profesional.
+- **ToffyBoy conserva la identidad y cambia el motor.** Carcasa, colores, medidas y efectos de sonido son los originales. El motor nuevo (`src/retro/`) sustituye las variables globales por una pila de pantallas. La música pasa de WAV (2,2 MB) a MP3 (0,2 MB).
+- **Los bloques de Skills cuentan trabajos.** Antes eran niveles subjetivos. Ahora cada bloque es un trabajo donde se usó la tecnología.
+- **La pantalla tiene una versión en texto.** `#mirror` la ofrece a los lectores de pantalla y permite probar lo que muestra el canvas.
+- **El recorrido de CircusClick usa botones de opción nativos.** Funciona con teclado y sin JavaScript.
+- **Las entradas al desplazarse son CSS.** Solo mueven; nunca ocultan contenido.
+- **La consola original sigue en la raíz.** `index.html`, `main.js`, `game.js`, `init.js`, `screens/`, `ui/`, `utils/`, `data/`, `i18n/` y `assets/` no se tocan ni se publican con el nuevo build. Se retiran solo con aprobación expresa. `npm run original` la sirve en el puerto 4330, sin la API de contacto.
+- **Límite de peticiones en el Firewall de Vercel.** Es compartido entre las instancias de cada región y no exige otra base de datos. Si no responde, la API no envía (docs/contacto.md).
+- **Resend recibe una clave de idempotencia.** Reintentar el mismo mensaje en 24 horas no lo envía dos veces.
+- **Los diagramas se definen como datos.** Piezas, conexiones y recorridos viven en `src/data/cases.ts`; `Diagram.astro` calcula las líneas en el build. En pantallas estrechas se muestran como listas.
+- **CSP sin scripts incrustados.** `assetsInlineLimit: 0` saca todos los scripts a archivos propios. Los estilos sí admiten `unsafe-inline`, porque los diagramas y la cronología usan variables en atributos `style`.
+- **El CSS va dentro del HTML.** Elimina la espera de una hoja de estilos en la primera visita.
+- **Las pruebas usan `scripts/serve.mjs`.** Aplica las cabeceras y redirecciones de `vercel.json`, de modo que la CSP se prueba en los tres motores. No sustituye a una prueba en Vercel.
+- **WebP y no AVIF.** La portada pesa unos 230 KB; el ahorro no compensa duplicar las imágenes.
+- **Imágenes para compartir e iconos.** `npm run brand` los genera con los datos y capturas del sitio. No incluyen fotos CC BY, que exigen crédito visible.
+- **Capturas por idioma.** Si existe `<id>.en.webp`, la versión inglesa la usa.
+- **`--ignore-lock` en Playwright.** Astro pasa la vista previa a segundo plano cuando la lanza un agente, y Playwright necesita el proceso en primer plano.

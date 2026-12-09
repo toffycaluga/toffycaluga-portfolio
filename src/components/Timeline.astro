@@ -1,0 +1,53 @@
+---
+import type { getContent } from '../data/content';
+import { formatMonth, type Lang } from '../data/i18n';
+import { scale } from '../scripts/timeline';
+
+type Content = ReturnType<typeof getContent>;
+interface Props { jobs: Content['experience']; ui: Content['ui']; lang: Lang }
+const { jobs, ui, lang } = Astro.props;
+// shortcut: "actualidad" es el mes del build; vuelve a desplegar para que la barra avance.
+const { bars, years } = scale(jobs, new Date().toISOString().slice(0, 7));
+---
+<div class="timeline">
+  <div class="axis" aria-hidden="true">{years.map((y) => <span style={`--x:${y.x}%`}>{y.label}</span>)}</div>
+  <ol>
+    {jobs.map((j, i) => (
+      <li>
+        <div class="job">
+          <h3>{j.role}</h3>
+          <p class="company">{j.company}</p>
+          <p class="note">
+            <time datetime={j.start}>{formatMonth(j.start, lang)}</time>
+            {j.end !== j.start && <>{' – '}{j.end ? <time datetime={j.end}>{formatMonth(j.end, lang)}</time> : ui.present}</>}
+            {j.note && <>. {j.note}.</>}
+          </p>
+          {j.points.map((t) => <p>{t}</p>)}
+        </div>
+        <div class="track" aria-hidden="true"><span style={`--x:${bars[i]!.x}%;--w:${bars[i]!.w}%`}></span></div>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  ol { display: grid; gap: var(--s4); }
+  li { max-width: none; display: flex; flex-direction: column-reverse; gap: 16px; }
+  .job { display: grid; gap: 6px; }
+  .company { color: var(--action); font-weight: 600; }
+  .axis { position: relative; height: 28px; font-size: var(--size-note); color: var(--soft); }
+  .axis span { position: absolute; left: var(--x); }
+  .track { height: 14px; background: var(--raised); }
+  .track span { display: block; height: 100%; margin-left: var(--x); width: var(--w); min-width: 6px; background: var(--action); transform-origin: left; }
+  @media (min-width: 760px) {
+    li { display: grid; grid-template-columns: 5fr 6fr; gap: clamp(32px, 5vw, 80px); }
+    .axis { margin-left: calc((100% - clamp(32px, 5vw, 80px)) * 5 / 11 + clamp(32px, 5vw, 80px)); }
+    .track { height: 32px; margin-top: 4px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .track span { animation: grow linear both; animation-timeline: var(--on-view); animation-range: entry 0% cover 28%; }
+      @keyframes grow { from { transform: scaleX(0.15); } }
+    }
+  }
+</style>

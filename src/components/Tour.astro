@@ -1,0 +1,73 @@
+---
+// Recorrido con botones de opción nativos: funciona con teclado y sin JavaScript.
+import type { getContent } from '../data/content';
+import type { Lang } from '../data/i18n';
+import Shot from './Shot.astro';
+
+interface Props { lang: Lang; steps: ReturnType<typeof getContent>['tour']; title: string; behind: string }
+const { lang, steps, title, behind } = Astro.props;
+---
+<fieldset class="tour">
+  <legend>{title}</legend>
+  <div class="steps">
+    {steps.map((s, i) => (
+      <label>
+        <input type="radio" name="tour" value={i} checked={i === 0} />
+        <span class="t">{s.title}</span>
+        <span class="d">{s.text}</span>
+      </label>
+    ))}
+  </div>
+  {steps.map((s, i) => (
+    <div class="panel" data-step={i}>
+      <div class="phone"><Shot lang={lang} id={s.shot} alt={s.alt} sizes="(min-width: 760px) 320px, 70vw" /></div>
+      <div class="behind">
+        <p class="label">{behind}</p>
+        <p>{s.behind}</p>
+        <ol>{s.path.map((p) => <li>{p}</li>)}</ol>
+      </div>
+    </div>
+  ))}
+</fieldset>
+
+<style>
+  .tour { display: grid; gap: var(--s3); min-width: 0; margin: 0; border: 0; padding: clamp(20px, 3vw, 48px); background: var(--raised); }
+  legend { float: left; padding: 0; font: 500 var(--size-h3) / 1.12 var(--display); letter-spacing: -0.02em; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; clear: both; }
+  label { position: relative; display: grid; align-content: start; gap: 4px; padding: 12px 8px; background: var(--ground); cursor: pointer; transition: background var(--quick), color var(--quick); }
+  label:hover { background: #2a343f; }
+  label:has(:checked) { background: var(--action); color: var(--on-action); }
+  label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; z-index: 1; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .t { font-weight: 600; text-align: center; }
+  .d { display: none; }
+  .panel { display: none; gap: var(--s3); }
+  .tour:has([value='0']:checked) [data-step='0'],
+  .tour:has([value='1']:checked) [data-step='1'],
+  .tour:has([value='2']:checked) [data-step='2'],
+  .tour:has([value='3']:checked) [data-step='3'] { display: grid; }
+  .phone { align-self: center; aspect-ratio: 390 / 620; width: min(100%, 280px); margin-inline: auto; overflow: hidden; background: #050a18; }
+  .phone :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .behind { display: grid; gap: var(--s2); align-content: center; }
+  .label { font-weight: 600; color: var(--action); }
+  ol { display: grid; gap: 4px; counter-reset: p; }
+  li { max-width: none; padding: 12px 16px; background: var(--ground); }
+  li:not(:last-child)::after { content: '↓' / ''; float: right; color: var(--action); }
+  @media (min-width: 760px) {
+    .tour { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(24px, 4vw, 64px); grid-template-rows: auto 1fr; }
+    legend { grid-column: 1; float: none; display: contents; }
+    .steps { grid-column: 1; grid-template-columns: 1fr; align-content: start; }
+    label { padding: 16px 18px; }
+    .t { font: 500 1.375rem / 1.2 var(--display); text-align: left; }
+    .d { display: block; }
+    .panel { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(20px, 3vw, 48px); }
+    .phone { width: 100%; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .phone :global(img) { animation: slide 420ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+    li { animation: slide 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+    li:nth-child(2) { animation-delay: 70ms; }
+    li:nth-child(3) { animation-delay: 140ms; }
+    @keyframes slide { from { transform: translateX(20px); } }
+  }
+</style>

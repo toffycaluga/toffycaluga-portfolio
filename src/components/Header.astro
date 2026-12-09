@@ -1,0 +1,40 @@
+---
+import { getContent } from '../data/content';
+import { homePath, retroPath, type Lang } from '../data/i18n';
+
+interface Props { lang: Lang; paths: Record<Lang, string> }
+const { lang, paths } = Astro.props;
+const { profile, ui } = getContent(lang);
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const home = homePath(lang);
+---
+<header class="wrap">
+  <a class="name" href={home}>{profile.name}</a>
+  <nav aria-label={ui.nav}>
+    <a href={`${home}#products`}>{ui.products}</a>
+    <a href={`${home}#experience`}>{ui.experience}</a>
+    <a href={`${home}#about`}>{ui.about}</a>
+    <a href={`${home}#contact`}>{ui.contact}</a>
+  </nav>
+  <div class="actions">
+    <a class="lang" href={paths[other]} hreflang={other} lang={other} aria-label={`${other.toUpperCase()}, ${ui.otherLang}`}>{other.toUpperCase()}</a>
+    <a class="retro" href={retroPath(lang)}><span class="screen" aria-hidden="true"></span>{ui.retro}</a>
+  </div>
+</header>
+
+<style>
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; padding-block: 16px; }
+  .name { font: 600 1.25rem var(--display); letter-spacing: -0.02em; text-decoration: none; padding-block: 10px; }
+  nav { order: 3; display: flex; width: 100%; justify-content: space-between; gap: 8px; }
+  nav a { text-decoration: none; padding-block: 10px; }
+  nav a:hover { text-decoration: underline; }
+  .actions { display: flex; align-items: center; gap: 4px; }
+  .lang { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; text-decoration: none; }
+  .lang:hover { text-decoration: underline; }
+  .retro { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding-inline: 14px; background: var(--console); color: var(--on-console); font-weight: 600; text-decoration: none; transition: background var(--quick); }
+  .retro:hover { background: #e2ded7; }
+  .screen { width: 16px; height: 12px; background: #003a24; border: 2px solid #00a35a; }
+  @media (min-width: 760px) {
+    nav { order: 0; width: auto; gap: clamp(14px, 2vw, 28px); }
+  }
+</style>
